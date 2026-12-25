@@ -37,3 +37,5 @@ dotnet run --project Workaround
 ```
 Workaround: AndroidViewType = TextureView
 ```
+
+Issue: CommunityToolkit/Maui#3613 (https://github.com/CommunityToolkit/Maui/issues/3613)
