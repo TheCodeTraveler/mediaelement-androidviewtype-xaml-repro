@@ -1,0 +1,53 @@
+name: repro
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Building the XAML fails with CS8852
+        shell: bash
+        run: |
+          if dotnet build Xaml > build.log 2>&1; then
+            cat build.log
+            echo "The XAML compiled, so the bug did not reproduce"
+            exit 1
+          fi
+          cat build.log
+          grep "error CS8852.*MediaElement.AndroidViewType" build.log
+
+  control:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: A C# object initializer works
+        shell: bash
+        run: |
+          dotnet run --project CSharp | tee run.log
+          grep -x "C#: AndroidViewType = TextureView" run.log
+
+  workaround:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: A subclass works in XAML
+        shell: bash
+        run: |
+          dotnet run --project Workaround | tee run.log
+          grep -x "Workaround: AndroidViewType = TextureView" run.log
